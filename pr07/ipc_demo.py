@@ -3,9 +3,9 @@ import subprocess, sys
 from multiprocessing import shared_memory
 
 def pipe_demo():
-    child = "import sys; sys.stdout.write('сообщение через pipe\\n')"
-    result = subprocess.run([sys.executable, "-c", child], capture_output=True, text=True, check=True)
-    print("pipe:", result.stdout.strip())
+    child = "import sys; sys.stdout.buffer.write('сообщение через pipe\\n'.encode('utf-8'))"
+    result = subprocess.run([sys.executable, "-c", child], capture_output=True, text=False, check=True)
+    print("pipe:", result.stdout.decode("utf-8").strip())
 
 def shared_memory_demo():
     shm = shared_memory.SharedMemory(create=True, size=64)
