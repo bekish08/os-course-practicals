@@ -1,0 +1,6 @@
+big.bin
+out.bin
+*.o
+copybench
+__pycache__/
+.vscode/
