@@ -1,81 +1,70 @@
 #!/usr/bin/env python3
-"""Small block-disk demonstration of contiguous, linked and indexed allocation."""
+"""Toy block disk comparing contiguous, linked and indexed file allocation."""
 from dataclasses import dataclass
 
-BLOCKS = 32
+BLOCK_COUNT = 32
 
 
 @dataclass
 class Disk:
-    owner: list[str | None]
+    blocks: list[str | None]
 
     @classmethod
     def empty(cls) -> "Disk":
-        return cls([None] * BLOCKS)
+        return cls([None] * BLOCK_COUNT)
 
-    def free_count(self) -> int:
-        return self.owner.count(None)
+    def free_blocks(self) -> list[int]:
+        return [i for i, owner in enumerate(self.blocks) if owner is None]
 
 
-def contiguous(d: Disk, name: str, count: int) -> list[int] | None:
+def allocate_contiguous(disk: Disk, name: str, count: int) -> list[int] | None:
     run = 0
-    for start, value in enumerate(d.owner):
-        run = run + 1 if value is None else 0
+    for i, owner in enumerate(disk.blocks):
+        run = run + 1 if owner is None else 0
         if run == count:
-            blocks = list(range(start - count + 1, start + 1))
-            for b in blocks:
-                d.owner[b] = name
-            return blocks
+            result = list(range(i - count + 1, i + 1))
+            for block in result:
+                disk.blocks[block] = name
+            return result
     return None
 
 
-def linked(d: Disk, name: str, count: int) -> list[int] | None:
-    free = [i for i, value in enumerate(d.owner) if value is None]
+def allocate_linked(disk: Disk, name: str, count: int) -> list[int] | None:
+    free = disk.free_blocks()
     if len(free) < count:
         return None
-    blocks = free[:count]
-    for b in blocks:
-        d.owner[b] = name
-    return blocks  # order represents next-block pointers
+    result = free[:count]  # order is the chain of next-block pointers
+    for block in result:
+        disk.blocks[block] = name
+    return result
 
 
-def indexed(d: Disk, name: str, count: int) -> tuple[int, list[int]] | None:
-    # One block is reserved for the index of data-block numbers.
-    free = [i for i, value in enumerate(d.owner) if value is None]
-    if len(free) < count + 1:
+def allocate_indexed(disk: Disk, name: str, count: int) -> tuple[int, list[int]] | None:
+    free = disk.free_blocks()
+    if len(free) < count + 1:  # one block stores the data-block numbers
         return None
     index, *data = free[: count + 1]
-    d.owner[index] = name + ":index"
-    for b in data:
-        d.owner[b] = name
+    disk.blocks[index] = f"{name}:index"
+    for block in data:
+        disk.blocks[block] = name
     return index, data
 
 
-def fragmentation(d: Disk) -> int:
-    """Count distinct free extents; larger means more scattered free space."""
-    extents = 0
-    was_used = True
-    for value in d.owner:
-        if value is None and was_used:
-            extents += 1
-        was_used = value is not None
-    return extents
-
-
 def main() -> None:
-    # Create holes to expose the contiguous method's external fragmentation.
-    d = Disk.empty()
-    for i in range(0, BLOCKS, 2):
-        d.owner[i] = f"occupied{i}"
-    print(f"Disk blocks: {BLOCKS}; free blocks: {d.free_count()}; free extents: {fragmentation(d)}")
-    print("Request for 4 blocks:")
-    print(" contiguous:", contiguous(d, "A", 4) or "fails: no four adjacent free blocks")
-    print(" linked:    ", linked(d, "B", 4))
-    print(" indexed:   ", indexed(d, "C", 4))
-    print("\nAccess comparison for logical block k (n blocks in file):")
-    print(" contiguous: O(1), physical = start + k; external fragmentation can prevent allocation")
-    print(" linked:     O(k), follow k next-pointers; no contiguous extent required")
-    print(" indexed:    O(1) to read index[k], plus index-block overhead; scattered blocks possible")
+    disk = Disk.empty()
+    # Fragment free space into single-block extents.
+    for block in range(0, BLOCK_COUNT, 2):
+        disk.blocks[block] = "existing"
+    free = disk.free_blocks()
+    print(f"Disk: {BLOCK_COUNT} blocks; free: {len(free)}; free extents: {len(free)}")
+    print("Allocate a four-block file:")
+    print("  contiguous:", allocate_contiguous(disk, "contiguous", 4) or "failed (no four-block extent)")
+    print("  linked:    ", allocate_linked(disk, "linked", 4))
+    print("  indexed:   ", allocate_indexed(disk, "indexed", 4))
+    print("\nComparison:")
+    print("  k-th block access: contiguous O(1), linked O(k), indexed O(1) via index[k].")
+    print("  Append: contiguous may need relocation; linked adds a block and pointer; indexed adds a block and updates the index.")
+    print("  Fragmentation: contiguous requires one free extent; linked/indexed accept scattered free blocks.")
 
 
 if __name__ == "__main__":

@@ -1,71 +1,79 @@
 #!/usr/bin/env python3
-"""Replace same-content regular files with hard links (within one filesystem)."""
-import argparse
+"""Replace equal non-empty files with hard links, preserving metadata constraints."""
 import hashlib
 import os
+import sys
 from pathlib import Path
 
 
-def digest(path: Path) -> str:
+def file_hash(path: Path) -> str:
     h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             h.update(chunk)
     return h.hexdigest()
 
 
-def main() -> None:
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("root", type=Path, help="directory to scan recursively")
-    p.add_argument("--apply", action="store_true", help="replace duplicates; default is dry-run")
-    args = p.parse_args()
-    root = args.root.resolve(strict=True)
+def main(root_arg: str) -> None:
+    root = Path(root_arg).resolve(strict=True)
     if not root.is_dir():
-        p.error("root must be a directory")
+        raise ValueError(f"not a directory: {root}")
 
-    # Size bucket avoids hashing files that cannot be duplicates.
-    buckets: dict[int, list[Path]] = {}
-    for current, dirs, files in os.walk(root, followlinks=False):
-        dirs[:] = [d for d in dirs if not (Path(current) / d).is_symlink()]
-        for name in files:
-            path = Path(current) / name
+    candidates: dict[tuple[int, int, int, int, str], Path] = {}
+    saved = 0
+    for directory, dirnames, filenames in os.walk(root, followlinks=False):
+        current = Path(directory)
+        dirnames[:] = [name for name in dirnames if not (current / name).is_symlink()]
+        for name in filenames:
+            path = current / name
             try:
                 if path.is_symlink() or not path.is_file():
                     continue
-                buckets.setdefault(path.stat().st_size, []).append(path)
-            except OSError as e:
-                print(f"SKIP {path}: {e}")
-
-    seen: dict[tuple[int, str], Path] = {}
-    saved = 0
-    for size, paths in buckets.items():
-        if len(paths) < 2:
-            continue
-        for path in sorted(paths):
-            try:
-                key = (size, digest(path))
-                first = seen.get(key)
-                if first is None:
-                    seen[key] = path
+                before = path.stat(follow_symlinks=False)
+                if before.st_size == 0:
                     continue
-                # Already hard-linked files need no action and no extra savings.
+                digest = file_hash(path)
+                after = path.stat(follow_symlinks=False)
+                if (before.st_size, before.st_mtime_ns, before.st_ino) != (
+                    after.st_size,
+                    after.st_mtime_ns,
+                    after.st_ino,
+                ):
+                    print(f"SKIP {path}: file changed during hashing")
+                    continue
+                key = (after.st_size, after.st_mode & 0o7777, after.st_uid, after.st_gid, digest)
+                first = candidates.get(key)
+                if first is None:
+                    candidates[key] = path
+                    continue
                 if os.path.samefile(first, path):
                     continue
-                print(f"DUPLICATE {path} -> {first}")
-                if args.apply:
-                    # os.replace is atomic; temp link is created in target's directory.
-                    temp = path.with_name(path.name + f".dedup-{os.getpid()}")
-                    try:
-                        os.link(first, temp)
-                        os.replace(temp, path)
-                    finally:
-                        if temp.exists() or temp.is_symlink():
-                            temp.unlink()
-                    saved += size
-            except OSError as e:
-                print(f"SKIP {path}: {e}")
-    print(f"Potential/actual space saved: {saved} bytes" + (" (dry-run; use --apply to change files)" if not args.apply else ""))
+
+                # Create the link beside the duplicate and atomically replace its name.
+                temp = path.with_name(f".{path.name}.dedup-{os.getpid()}")
+                try:
+                    if temp.exists() or temp.is_symlink():
+                        temp.unlink()
+                    os.link(first, temp)
+                    os.replace(temp, path)
+                finally:
+                    if temp.exists() or temp.is_symlink():
+                        temp.unlink()
+                # Only count blocks that became unreferenced after replacement.
+                if after.st_nlink == 1:
+                    saved += after.st_size
+                print(f"LINK {path} -> {first}")
+            except OSError as error:
+                print(f"SKIP {path}: {error}", file=sys.stderr)
+    print(f"Saved: {saved} bytes")
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) != 2:
+        print("usage: python3 dedup.py DIRECTORY", file=sys.stderr)
+        sys.exit(1)
+    try:
+        main(sys.argv[1])
+    except (OSError, ValueError) as error:
+        print(f"dedup.py: {error}", file=sys.stderr)
+        sys.exit(1)

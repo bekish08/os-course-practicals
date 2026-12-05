@@ -1,0 +1,5 @@
+*.img
+.venv/
+__pycache__/
+*.pyc
+*.before_restore
