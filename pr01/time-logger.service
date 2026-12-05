@@ -1,0 +1,14 @@
+[Unit]
+Description=Periodic time logger for OS practical 1
+After=multi-user.target
+
+[Service]
+Type=simple
+User=bekish
+WorkingDirectory=/home/bekish/os-course/pr01
+ExecStart=/usr/bin/python3 /home/bekish/os-course/pr01/logger.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
