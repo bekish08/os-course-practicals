@@ -1,0 +1,10 @@
+pthread_create/join vs fork/wait (10,000 iterations; 3 runs each)
+pthread median seconds: 1.242486
+fork median seconds: 3.424374
+
+False sharing (4 threads, 1,000,000 increments each; adjacent vs 64-byte padded)
+threads=4 increments_each=1000000 adjacent_sec=0.003041 padded_64B_sec=0.001002
+threads=4 increments_each=1000000 adjacent_sec=0.003931 padded_64B_sec=0.000793
+threads=4 increments_each=1000000 adjacent_sec=0.003061 padded_64B_sec=0.000788
+threads=4 increments_each=1000000 adjacent_sec=0.003196 padded_64B_sec=0.000899
+threads=4 increments_each=1000000 adjacent_sec=0.002629 padded_64B_sec=0.000813

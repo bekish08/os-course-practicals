@@ -1,0 +1,5 @@
+numbers.txt
+__pycache__/
+*.o
+.vscode/
+threads_bench
