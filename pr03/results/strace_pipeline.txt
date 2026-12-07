@@ -1,0 +1,62 @@
+464   execve("./myshell", ["./myshell"], 0x7ffe3793bd38 /* 24 vars */) = 0
+464   close(3)                          = 0
+464   close(3)                          = 0
+464   pipe2([3, 4], 0)                  = 0
+464   clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7bf921028a10) = 465
+464   clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7bf921028a10) = 466
+464   close(3)                          = 0
+464   close(4)                          = 0
+464   wait4(-465 <unfinished ...>
+465   dup2(4, 1)                        = 1
+465   close(3)                          = 0
+465   close(4)                          = 0
+465   execve("/usr/local/sbin/ls", ["ls"], 0x7ffd9ea92ab8 /* 24 vars */ <unfinished ...>
+466   dup2(3, 0 <unfinished ...>
+465   <... execve resumed>)             = -1 ENOENT (No such file or directory)
+466   <... dup2 resumed>)               = 0
+465   execve("/usr/local/bin/ls", ["ls"], 0x7ffd9ea92ab8 /* 24 vars */ <unfinished ...>
+466   close(3 <unfinished ...>
+465   <... execve resumed>)             = -1 ENOENT (No such file or directory)
+466   <... close resumed>)              = 0
+465   execve("/usr/sbin/ls", ["ls"], 0x7ffd9ea92ab8 /* 24 vars */ <unfinished ...>
+466   close(4 <unfinished ...>
+465   <... execve resumed>)             = -1 ENOENT (No such file or directory)
+466   <... close resumed>)              = 0
+465   execve("/usr/bin/ls", ["ls"], 0x7ffd9ea92ab8 /* 24 vars */ <unfinished ...>
+466   execve("/usr/local/sbin/wc", ["wc", "-l"], 0x7ffd9ea92ab8 /* 24 vars */) = -1 ENOENT (No such file or directory)
+465   <... execve resumed>)             = 0
+466   execve("/usr/local/bin/wc", ["wc", "-l"], 0x7ffd9ea92ab8 /* 24 vars */) = -1 ENOENT (No such file or directory)
+466   execve("/usr/sbin/wc", ["wc", "-l"], 0x7ffd9ea92ab8 /* 24 vars */) = -1 ENOENT (No such file or directory)
+466   execve("/usr/bin/wc", ["wc", "-l"], 0x7ffd9ea92ab8 /* 24 vars */) = 0
+465   close(3)                          = 0
+466   close(3)                          = 0
+465   close(3)                          = 0
+466   close(3)                          = 0
+465   close(3)                          = 0
+466   close(3)                          = 0
+465   close(3)                          = 0
+466   close(3)                          = 0
+465   close(3)                          = 0
+466   close(3)                          = 0
+465   close(3 <unfinished ...>
+466   close(3 <unfinished ...>
+465   <... close resumed>)              = 0
+466   <... close resumed>)              = 0
+466   close(3)                          = 0
+465   close(3)                          = 0
+466   close(3)                          = 0
+465   close(3)                          = 0
+466   close(3)                          = 0
+465   close(3)                          = 0
+466   close(3)                          = 0
+465   close(3)                          = 0
+465   close(3)                          = 0
+465   +++ exited with 0 +++
+464   <... wait4 resumed>, [{WIFEXITED(s) && WEXITSTATUS(s) == 0}], WSTOPPED, NULL) = 465
+464   --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=465, si_uid=1000, si_status=0, si_utime=0, si_stime=2 /* 0.02 s */} ---
+464   wait4(-465 <unfinished ...>
+466   +++ exited with 0 +++
+464   <... wait4 resumed>, [{WIFEXITED(s) && WEXITSTATUS(s) == 0}], WSTOPPED, NULL) = 466
+464   --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=466, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+464   wait4(-465, 0x7ffd9ea809c4, WSTOPPED, NULL) = -1 ECHILD (No child processes)
+464   +++ exited with 0 +++
