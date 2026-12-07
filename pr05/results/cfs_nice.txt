@@ -1,0 +1,8 @@
+Kernel: 6.6.114.1-microsoft-standard-WSL2
+All four CPU-bound workers pinned to CPU 0 for a 6-second wall interval.
+CPU time from /proc/<PID>/schedstat (milliseconds):
+nice  weight  expected_share  measured_share  runtime_ms
+0     1024    68.04%          67.64%          4083.56
+5      335    22.26%          22.19%          1339.41
+10     110     7.31%           7.81%           471.18
+15      36     2.39%           2.36%           142.74

@@ -1,0 +1,3 @@
+chrt -f 1 /bin/sleep 0.05
+chrt: failed to set pid 0 policy: Operation not permitted
+exit status: 1
