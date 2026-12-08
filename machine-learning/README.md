@@ -1,6 +1,6 @@
-# Практические работы по машинному обучению — ПР-2 и ПР-7–ПР-11, ПР-13
+# Практические работы по машинному обучению — ПР-2, ПР-4, ПР-7–ПР-11, ПР-13
 
-ПР-2 — разведочный анализ Titanic, выполнены уровни A, B и C. Материалы ПР-7–ПР-11 и ПР-13 выполнены по присланным конспектам лекций 9–15. ПР-12 (валидация и подбор гиперпараметров) пропущена по просьбе автора. В репозитории уже есть одноимённые папки `pr07` и `pr08` по операционным системам; поэтому эта часть курса лежит отдельно, чтобы ничего не перезаписать.
+ПР-2 — EDA Titanic, уровни A/B/C; ПР-4 — линейная регрессия Auto MPG, уровни A/B/C. Материалы ПР-7–ПР-11 и ПР-13 выполнены по присланным конспектам лекций 9–15. ПР-12 (валидация и подбор гиперпараметров) пропущена по просьбе автора. ML-работы хранятся здесь отдельно, чтобы не смешивать их с одноимёнными заданиями по операционным системам.
 
 ## Требования
 
@@ -16,6 +16,9 @@ python -m pip install -r requirements.txt
 jupyter notebook pr02/pr02_template_A.ipynb
 jupyter notebook pr02/notebooks/pr02_eda_B.ipynb
 jupyter notebook pr02/notebooks/pr02_eda_C.ipynb
+jupyter notebook pr04/pr04_template_A.ipynb
+jupyter notebook pr04/notebooks/pr04_regression_B.ipynb
+jupyter notebook pr04/notebooks/pr04_regression_C.ipynb
 python pr07/random_forest.py
 python pr08/gradient_boosting.py
 python pr09/svm_kernels.py
