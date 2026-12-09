@@ -1,0 +1,6 @@
+__pycache__/
+*.o
+variant_c/lock_bench
+variant_c/rw_starvation
+variant_c/lock_bench_tsan
+.vscode/
