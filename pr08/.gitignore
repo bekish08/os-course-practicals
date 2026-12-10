@@ -1,0 +1,6 @@
+__pycache__/
+*.o
+variant_c/philosophers
+variant_c/philosophers_tsan
+variant_c/lock_order_demo
+.vscode/

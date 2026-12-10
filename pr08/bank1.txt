@@ -1,0 +1,8 @@
+# bank1: пример Silberschatz §8.6.3 — безопасное состояние. Ресурсы A B C.
+# Первая строка: available A B C. Далее: процесс, Allocation (A B C), Max (A B C).
+available 3 3 2
+P0  0 1 0   7 5 3
+P1  2 0 0   3 2 2
+P2  3 0 2   9 0 2
+P3  2 1 1   2 2 2
+P4  0 0 2   4 3 3
