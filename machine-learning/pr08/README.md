@@ -1,9 +1,18 @@
-# ПР-8. Градиентный бустинг и сравнение моделей
+# ML ПР-8. Градиентный бустинг — уровень C
 
-На синтетической бинарной задаче сравниваются Random Forest и Gradient Boosting. Для бустинга число деревьев выбирается по отдельной валидационной части обучающих данных по `staged_predict`; затем модель с выбранным числом деревьев переобучается на всех данных train+validation. Тестовая часть не участвует в подборе.
+Выполнен только уровень C: сравнение XGBoost, LightGBM и CatBoost на Titanic. Полный отчёт с сохранёнными результатами Restart & Run All находится в [`pr08_variant_C.ipynb`](pr08_variant_C.ipynb).
+
+- Разбиение 712/179, `random_state=42`, `test_size=0.2`, `stratify=y`.
+- XGBoost 3.4.1: test accuracy 0.7877, F1 0.7077; one-hot.
+- LightGBM 4.7.0: 0.8045, F1 0.7244; one-hot.
+- CatBoost 1.2.10: 0.8156, F1 0.7317; native categorical handling.
+- Подробная таблица времени обучения/inference и размера моделей — в ноутбуке.
+
+Данные сохранены в `data/titanic.csv`. Для запуска из `pr08`:
 
 ```bash
-python gradient_boosting.py
+python -m pip install -r requirements.txt
+jupyter notebook pr08_variant_C.ipynb
 ```
 
-Скрипт выводит accuracy и ROC AUC на тесте, а также выбранное число итераций. Результат зависит от параметров и случайного зерна. Сравните траектории качества на validation и объясните, почему избыток итераций может переобучить бустинг.
+`gradient_boosting.py` — ранее добавленный дополнительный скрипт на синтетической задаче; он не входит в этот отчёт уровня C.
